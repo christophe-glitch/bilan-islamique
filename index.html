@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilan Patrimonial - Lina Finance</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f9fafb;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #061D39 0%, #0a2847 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left h1 { font-size: 1.6em; font-weight: 700; }
+        .header-left p { opacity: 0.9; margin-top: 5px; font-size: 0.9em; }
+        .user-name { font-size: 1.3em; font-weight: 700; }
+
+        .container {
+            display: grid;
+            grid-template-columns: 45% 55%;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* QUESTIONS PANEL */
+        .questions-panel {
+            background: white;
+            padding: 40px;
+            overflow-y: auto;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .progress-container { margin-bottom: 30px; }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #DCC59C, #c9b389);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        /* ÉCRAN INTRODUCTION SECTION */
+        .section-intro {
+            display: none;
+            animation: fadeIn 0.5s;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .section-intro.active { display: block; }
+
+        .section-intro-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .section-intro h2 {
+            font-size: 2em;
+            color: #061D39;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .section-intro-description {
+            color: #666;
+            font-size: 1.05em;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .section-intro-features {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .section-intro-features h3 {
+            color: #061D39;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .feature-icon {
+            font-size: 1.5em;
+            margin-right: 12px;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #061D39;
+            margin-bottom: 3px;
+        }
+
+        .feature-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .time-estimate {
+            background: #eff6ff;
+            border-left: 4px solid #DCC59C;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #061D39;
+            font-weight: 600;
+        }
+
+        /* QUESTIONS */
+        .question {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .question.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-section {
+            color: #DCC59C;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.6em;
+            color: #061D39;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .question-description {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.05em;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #DCC59C;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice {
+            padding: 14px 20px;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .choice:hover {
+            border-color: #DCC59C;
+            background: #fef8f0;
+        }
+
+        .choice.selected {
+            background: #DCC59C;
+            border-color: #c9b389;
+            font-weight: 600;
+            color: #061D39;
+        }
+
+        .child-detail {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .child-detail-header {
+            font-weight: 600;
+            color: #061D39;
+            margin-bottom: 10px;
+        }
+
+        .child-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: auto;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.05em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .btn-next {
+            background: #061D39;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-next:hover {
+            background: #0a2847;
+            transform: translateY(-2px);
+        }
+
+        .btn-prev {
+            background: #e5e7eb;
+            color: #666;
+        }
+
+        /* DASHBOARD */
+        .dashboard-panel {
+            background: #f9fafb;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* INFOGRAPHIE FAMILLE */
+        .family-tree {
+            background: linear-gradient(135deg, #fef8f0 0%, #fef3e7 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .family-member {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #DCC59C;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-title {
+            font-weight: 700;
+            color: #061D39;
+            margin-bottom: 3px;
+        }
+
+        .member-detail {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .succession-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .succession-option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .succession-option h4 {
+            color: #061D39;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .heir-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9em;
+        }
+
+        .heir-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            color: #ef4444;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid #ef4444;
+        }
+
+        .heir-name {
+            color: #666;
+        }
+
+        .heir-amount {
+            font-weight: 600;
+            color: #061D39;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .alert.warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            border-left: 4px solid #059669;
+        }
+
+        .alert-icon {
+            font-size: 1.5em;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 5px;
+        }
+
+        .alert.success .alert-title {
+            color: #065f46;
+        }
+
+        .alert-text {
+            font-size: 0.9em;
+            color: #92400e;
+        }
+
+        .alert.success .alert-text {
+            color: #065f46;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, #061D39 0%, #0a2847 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .cta-box h3 {
+            margin-bottom: 10px;
+        }
+
+        .cta-box p {
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .btn-cta {
+            background: #DCC59C;
+            color: #061D39;
+            padding: 14px 30px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.05em;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 197, 156, 0.4);
+        }
+
+        @media (max-width: 968px) {
+            .container { grid-template-columns: 1fr; }
+            .dashboard-panel { display: none; }
+            .succession-comparison { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <h1>📊 Bilan Patrimonial Intelligent</h1>
+            <p>Lina - Finance islamique et conseil patrimonial</p>
+        </div>
+        <div>
+            <div class="user-name" id="headerName">Bonjour 👋</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- QUESTIONS PANEL -->
+        <div class="questions-panel">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span id="progressText">Introduction</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+            </div>
+
+            <div id="questionsContainer">
+                <!-- Questions générées dynamiquement -->
+            </div>
+        </div>
+
+        <!-- DASHBOARD PANEL -->
+        <div class="dashboard-panel" id="dashboard">
+            <div id="dashboardContent">
+                <div class="dashboard-card">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>Votre bilan apparaîtra ici au fur et à mesure</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let responses = {};
+        let current = 0;
+        let childrenDetails = [];
+
+        const steps = [
+            // INTRODUCTION
+            { type: 'question', id: 'civilite', text: 'choice', section: '👤 Introduction', q: 'Vous êtes ?', choices: ['Monsieur', 'Madame'] },
+            { type: 'question', id: 'prenom', text: 'text', q: 'Quel est votre prénom ?' },
+            { type: 'question', id: 'age', text: 'number', q: 'Quel âge avez-vous ?', min: 18, max: 99 },
+            
+            // INTRO SECTION FAMILLE
+            { type: 'section-intro', section: 'famille' },
+            
+            // SECTION FAMILLE
+            { type: 'question', id: 'marie', text: 'choice', section: '👨‍👩‍👧‍👦 Composition familiale', q: 'Êtes-vous marié(e) ou pacsé(e) ?', choices: ['Oui', 'Non'] },
+            { type: 'question', id: 'regime', text: 'choice', q: 'Quel est votre régime matrimonial ?', 
+              choices: [
+                'Communauté réduite aux acquêts (défaut)',
+                'Séparation de biens',
+                'Communauté universelle',
+                'Participation aux acquêts',
+                'Je ne sais pas'
+              ],
+              condition: r => r.marie === 'Oui'
+            },
+            { type: 'question', id: 'age_conjoint', text: 'number', 
+              q: 'Quel âge a votre conjoint(e) ?',
+              desc: 'Pour le calcul des droits de succession (option usufruit)',
+              min: 18, max: 99,
+              condition: r => r.marie === 'Oui'
+            },
+            { type: 'question', id: 'enfants', text: 'choice', q: 'Avez-vous des enfants ?', choices: ['Oui', 'Non'] },
+            { type: 'question', id: 'nb_enfants', text: 'number', q: 'Combien d\'enfants avez-vous au total ?', 
+              min: 1, max: 15, condition: r => r.enfants === 'Oui' },
+            { type: 'question', id: 'details_enfants', text: 'children-details',
+              q: 'Précisez les détails de chaque enfant',
+              desc: 'Pour chaque enfant : sexe, s\'il est commun avec votre conjoint actuel, et s\'il est à votre charge fiscalement',
+              condition: r => r.enfants === 'Oui'
+            },
+            { type: 'question', id: 'pere', text: 'choice', q: 'Votre père est-il vivant ?', choices: ['Oui', 'Non'] },
+            { type: 'question', id: 'gp_paternel', text: 'choice',
+              q: 'Votre grand-père paternel est-il vivant ?',
+              desc: 'Le père de votre père',
+              choices: ['Oui', 'Non'],
+              condition: r => r.pere === 'Non'
+            },
+            { type: 'question', id: 'mere', text: 'choice', q: 'Votre mère est-elle vivante ?', choices: ['Oui', 'Non'] },
+            { type: 'question', id: 'gm_maternelle', text: 'choice',
+              q: 'Votre grand-mère maternelle est-elle vivante ?',
+              desc: 'La mère de votre mère',
+              choices: ['Oui', 'Non'],
+              condition: r => r.mere === 'Non'
+            },
+            { type: 'question', id: 'freres_soeurs', text: 'choice',
+              q: 'Avez-vous des frères ou sœurs ?',
+              choices: ['Oui', 'Non'],
+              condition: r => r.enfants === 'Non'
+            },
+            
+            // INTRO SECTION REVENUS
+            { type: 'section-intro', section: 'revenus' },
+            
+            // SECTION REVENUS - Sélection types de revenus
+            { type: 'question', id: 'types_revenus', text: 'checkboxes', section: '💰 Revenus & Fiscalité',
+              q: 'Quels types de revenus percevez-vous ?',
+              desc: 'Sélectionnez tous les types de revenus que vous percevez',
+              choices: [
+                'Salaires / Pensions',
+                'BNC (Bénéfices Non Commerciaux - Profession libérale)',
+                'Dividendes',
+                'Revenus fonciers',
+                'Plus-values / Intérêts (PEA, CTO, Assurance-vie)',
+                'BIC (Bénéfices Industriels et Commerciaux)',
+                'Autres revenus'
+              ]
+            },
+            
+            // Questions conditionnelles selon types sélectionnés
+            { type: 'question', id: 'salaires_montant', text: 'number',
+              q: 'Montant annuel des salaires / pensions',
+              desc: 'Salaires nets imposables, pensions, rentes...',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('Salaires / Pensions')
+            },
+            { type: 'question', id: 'salaires_frais_reels', text: 'number',
+              q: 'Frais réels (si applicable)',
+              desc: 'Si vous optez pour les frais réels au lieu de l\'abattement forfaitaire de 10%',
+              min: 0,
+              condition: r => r.salaires_montant > 0
+            },
+            { type: 'question', id: 'salaires_conjoint', text: 'number',
+              q: 'Salaires / pensions du conjoint',
+              desc: 'Si marié(e) ou pacsé(e)',
+              min: 0,
+              condition: r => r.marie === 'Oui' && r.types_revenus && r.types_revenus.includes('Salaires / Pensions')
+            },
+            { type: 'question', id: 'salaires_frais_reels_conjoint', text: 'number',
+              q: 'Frais réels du conjoint',
+              min: 0,
+              condition: r => r.salaires_conjoint > 0
+            },
+            
+            // BNC
+            { type: 'question', id: 'bnc_ca', text: 'number',
+              q: 'Chiffre d\'affaires BNC annuel',
+              desc: 'Recettes annuelles brutes de votre activité libérale',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('BNC (Bénéfices Non Commerciaux - Profession libérale)')
+            },
+            { type: 'question', id: 'bnc_charges', text: 'number',
+              q: 'Charges professionnelles BNC',
+              desc: 'Loyer cabinet, matériel, fournitures, assurances...',
+              min: 0,
+              condition: r => r.bnc_ca > 0
+            },
+            
+            // Dividendes
+            { type: 'question', id: 'dividendes_montant', text: 'number',
+              q: 'Montant des dividendes perçus',
+              desc: 'Dividendes bruts avant prélèvements sociaux',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('Dividendes')
+            },
+            
+            // Fonciers
+            { type: 'question', id: 'fonciers_montant', text: 'number',
+              q: 'Revenus fonciers nets',
+              desc: 'Loyers perçus - charges déductibles (si déficit, mettre un nombre négatif)',
+              min: -999999,
+              condition: r => r.types_revenus && r.types_revenus.includes('Revenus fonciers')
+            },
+            
+            // Plus-values / Intérêts
+            { type: 'question', id: 'pv_interets_montant', text: 'number',
+              q: 'Plus-values et intérêts',
+              desc: 'PEA, CTO, Assurance-vie, livrets...',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('Plus-values / Intérêts (PEA, CTO, Assurance-vie)')
+            },
+            
+            // BIC
+            { type: 'question', id: 'bic_montant', text: 'number',
+              q: 'Bénéfices Industriels et Commerciaux',
+              desc: 'BIC nets imposables',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('BIC (Bénéfices Industriels et Commerciaux)')
+            },
+            
+            // Autres
+            { type: 'question', id: 'autres_revenus_montant', text: 'number',
+              q: 'Autres revenus',
+              desc: 'Revenus agricoles, revenus exceptionnels...',
+              min: 0,
+              condition: r => r.types_revenus && r.types_revenus.includes('Autres revenus')
+            },
+            
+            // Charges déductibles & Réductions/Crédits
+            { type: 'question', id: 'charges_deductibles', text: 'number',
+              q: 'Charges déductibles',
+              desc: 'Pension alimentaire versée, CSG déductible...',
+              min: 0
+            },
+            { type: 'question', id: 'reduction_impot', text: 'number',
+              q: 'Réduction d\'impôt',
+              desc: 'Dons aux associations, investissements Pinel, FIP, FCPI, Girardin...',
+              min: 0
+            },
+            { type: 'question', id: 'credit_impot', text: 'number',
+              q: 'Crédit d\'impôt',
+              desc: 'Emploi à domicile, garde d\'enfants, travaux de rénovation énergétique...',
+              min: 0
+            }
+        ];
+
+        function render() {
+            const step = steps[current];
+            if (!step) {
+                showComplete();
+                return;
+            }
+
+            // Skip si condition non remplie
+            if (step.condition && !step.condition(responses)) {
+                current++;
+                render();
+                return;
+            }
+
+            const container = document.getElementById('questionsContainer');
+            let html = '';
+
+            if (step.type === 'section-intro') {
+                html = renderSectionIntro(step.section);
+            } else {
+                html = renderQuestion(step);
+            }
+
+            container.innerHTML = html;
+            updateProgress();
+        }
+
+        function renderSectionIntro(section) {
+            if (section === 'famille') {
+                return `
+                    <div class="section-intro active">
+                        <div class="section-intro-icon">👨‍👩‍👧‍👦</div>
+                        <h2>Composition Familiale</h2>
+                        <p class="section-intro-description">
+                            Nous allons vous poser quelques questions sur votre situation familiale.
+                        </p>
+                        
+                        <div class="section-intro-features">
+                            <h3>🎯 Pourquoi ces questions ?</h3>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">🇫🇷</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Succession selon le droit français</div>
+                                    <div class="feature-desc">Répartition égalitaire entre héritiers</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">🕌</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Succession selon le droit musulman</div>
+                                    <div class="feature-desc">Application des règles du Mirath (héritage islamique)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">💰</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Droits de succession estimés</div>
+                                    <div class="feature-desc">Calcul des impôts à prévoir par héritier</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">📊</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Impact sur votre IRPP</div>
+                                    <div class="feature-desc">Quotient familial et optimisations fiscales</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="time-estimate">
+                            ⏱️ Temps estimé : 3 minutes
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="btn-prev" onclick="prev()">← Retour</button>
+                            <button class="btn-next" onclick="next()">Commencer cette section →</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (section === 'revenus') {
+                return `
+                    <div class="section-intro active">
+                        <div class="section-intro-icon">💰</div>
+                        <h2>Revenus & Fiscalité</h2>
+                        <p class="section-intro-description">
+                            Nous allons analyser vos différentes sources de revenus pour optimiser votre situation fiscale.
+                        </p>
+                        
+                        <div class="section-intro-features">
+                            <h3>🎯 Ces questions nous permettent de calculer :</h3>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">📊</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Votre Impôt sur le Revenu (IRPP)</div>
+                                    <div class="feature-desc">Calcul précis selon votre foyer fiscal et vos revenus</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">💡</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Optimisations fiscales disponibles</div>
+                                    <div class="feature-desc">PER, dons, déficit foncier, investissements...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">💼</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Comparaison BNC vs Société / Holding</div>
+                                    <div class="feature-desc">Si vous exercez en libéral (économies potentielles)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon">💹</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Flat Tax vs Barème progressif</div>
+                                    <div class="feature-desc">Pour vos revenus du capital (dividendes, intérêts...)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="time-estimate">
+                            ⏱️ Temps estimé : 4 minutes
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="btn-prev" onclick="prev()">← Retour</button>
+                            <button class="btn-next" onclick="next()">Commencer cette section →</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return '';
+        }
+
+        function renderQuestion(step) {
+            let html = '';
+            
+            if (step.section) {
+                html += `<div class="question-section">${step.section}</div>`;
+            }
+            
+            html += `<div class="question active">
+                <div class="question-text">${step.q}</div>`;
+            
+            if (step.desc) {
+                html += `<div class="question-description">${step.desc}</div>`;
+            }
+
+            if (step.text === 'choice') {
+                html += '<div class="choices">';
+                step.choices.forEach(choice => {
+                    const selected = responses[step.id] === choice ? 'selected' : '';
+                    html += `<div class="choice ${selected}" onclick="selectChoice('${step.id}', '${choice}', this)">${choice}</div>`;
+                });
+                html += '</div>';
+            } else if (step.text === 'checkboxes') {
+                html += '<div class="checkbox-group">';
+                step.choices.forEach((choice, i) => {
+                    const checked = responses[step.id] && responses[step.id].includes(choice) ? 'checked' : '';
+                    html += `
+                        <label class="checkbox-label" style="display: flex; align-items: center; padding: 12px; background: #f9fafb; border-radius: 8px; margin-bottom: 10px; cursor: pointer; border: 2px solid #e5e7eb;">
+                            <input type="checkbox" value="${choice}" ${checked}
+                                   onchange="updateCheckboxes('${step.id}', '${choice}', this.checked)"
+                                   style="margin-right: 12px; width: 20px; height: 20px; cursor: pointer;">
+                            <span style="flex: 1; font-size: 0.95em;">${choice}</span>
+                        </label>
+                    `;
+                });
+                html += '</div>';
+            } else if (step.text === 'children-details') {
+                html += renderChildrenDetails();
+            } else {
+                html += `<input type="${step.text}" id="inp" 
+                         ${step.min ? `min="${step.min}"` : ''} 
+                         ${step.max ? `max="${step.max}"` : ''}
+                         value="${responses[step.id] || ''}"
+                         onchange="updateValue('${step.id}', this.value)">`;
+            }
+
+            html += `
+                <div class="buttons">
+                    ${current > 0 ? '<button class="btn-prev" onclick="prev()">← Retour</button>' : ''}
+                    <button class="btn-next" onclick="next()">Suivant →</button>
+                </div>
+            </div>`;
+
+            return html;
+        }
+
+        function renderChildrenDetails() {
+            const nbEnfants = parseInt(responses.nb_enfants) || 0;
+            
+            // S'assurer que childrenDetails est initialisé
+            if (childrenDetails.length === 0) {
+                for (let i = 0; i < nbEnfants; i++) {
+                    childrenDetails[i] = { sexe: 'Fils', age: 5, commun: true, charge: true };
+                }
+            }
+            
+            let html = '';
+            
+            for (let i = 0; i < nbEnfants; i++) {
+                const child = childrenDetails[i] || { sexe: 'Fils', age: 5, commun: true, charge: true };
+                html += `
+                    <div class="child-detail">
+                        <div class="child-detail-header">Enfant ${i + 1}</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-size: 0.9em; color: #666;">Sexe</label>
+                                <select onchange="updateChild(${i}, 'sexe', this.value)" style="width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 6px;">
+                                    <option value="Fils" ${child.sexe === 'Fils' ? 'selected' : ''}>Fils</option>
+                                    <option value="Fille" ${child.sexe === 'Fille' ? 'selected' : ''}>Fille</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-size: 0.9em; color: #666;">Âge</label>
+                                <input type="number" value="${child.age || 5}" min="0" max="30" 
+                                       onchange="updateChild(${i}, 'age', parseInt(this.value))"
+                                       style="width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <div class="child-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" ${child.commun ? 'checked' : ''} 
+                                       onchange="updateChild(${i}, 'commun', this.checked)">
+                                Commun avec conjoint actuel
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" ${child.charge ? 'checked' : ''} 
+                                       onchange="updateChild(${i}, 'charge', this.checked)">
+                                À charge fiscalement
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return html;
+        }
+
+        function updateChild(index, field, value) {
+            if (!childrenDetails[index]) {
+                childrenDetails[index] = { sexe: 'Fils', commun: true, charge: true };
+            }
+            childrenDetails[index][field] = value;
+            responses.details_enfants = childrenDetails;
+            updateDashboard();
+        }
+
+        function selectChoice(id, value, el) {
+            el.parentElement.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            responses[id] = value;
+            
+            if (id === 'prenom') {
+                document.getElementById('headerName').textContent = `Bonjour ${value} 👋`;
+            }
+            
+            updateDashboard();
+        }
+
+        function updateValue(id, value) {
+            responses[id] = value;
+            
+            if (id === 'prenom') {
+                document.getElementById('headerName').textContent = `Bonjour ${value} 👋`;
+            }
+            
+            // Initialiser childrenDetails quand nb_enfants est saisi
+            if (id === 'nb_enfants') {
+                const nb = parseInt(value) || 0;
+                childrenDetails = [];
+                for (let i = 0; i < nb; i++) {
+                    childrenDetails[i] = { sexe: 'Fils', age: 5, commun: true, charge: true };
+                }
+            }
+            
+            updateDashboard();
+        }
+        
+        function updateCheckboxes(id, value, checked) {
+            if (!responses[id]) {
+                responses[id] = [];
+            }
+            
+            if (checked) {
+                if (!responses[id].includes(value)) {
+                    responses[id].push(value);
+                }
+            } else {
+                responses[id] = responses[id].filter(v => v !== value);
+            }
+            
+            updateDashboard();
+        }
+
+        function next() {
+            const step = steps[current];
+            
+            // Sauvegarder valeur input si nécessaire
+            if (step.type === 'question' && ['text', 'number'].includes(step.text)) {
+                const inp = document.getElementById('inp');
+                if (inp) responses[step.id] = inp.value;
+            }
+            
+            current++;
+            render();
+            updateDashboard();
+        }
+
+        function prev() {
+            current--;
+            render();
+        }
+
+        function updateProgress() {
+            const percent = ((current + 1) / steps.length * 100).toFixed(0);
+            document.getElementById('progress').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = percent + '%';
+            
+            const step = steps[current];
+            if (step && step.type === 'question') {
+                document.getElementById('progressText').textContent = 
+                    step.section || 'Question ' + (current + 1);
+            }
+        }
+
+        function updateDashboard() {
+            // Attendre que la section famille soit complétée
+            if (!responses.pere || !responses.mere) {
+                return;
+            }
+            
+            const html = generateFamilyDashboard();
+            document.getElementById('dashboardContent').innerHTML = html;
+            
+            // Ajouter IRPP si section revenus complétée
+            if (responses.credit_impot !== undefined) {
+                const htmlIRPP = generateIRPPDashboard();
+                document.getElementById('dashboardContent').innerHTML += htmlIRPP;
+            }
+        }
+        
+        function generateIRPPDashboard() {
+            const irpp = calculateIRPP();
+            
+            let html = `
+                <div class="dashboard-card" style="margin-top: 20px;">
+                    <div class="card-title">💰 Impôt sur le Revenu (IRPP)</div>
+                    
+                    <div style="background: linear-gradient(135deg, #fef8f0 0%, #fef3e7 100%); border-radius: 12px; padding: 20px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="color: #666; font-size: 0.9em; margin-bottom: 5px;">Revenu imposable</div>
+                                <div style="font-size: 1.5em; font-weight: 700; color: #061D39;">${fmt(irpp.revenuImposable)}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #666; font-size: 0.9em; margin-bottom: 5px;">Quotient familial</div>
+                                <div style="font-size: 1.2em; font-weight: 700; color: #DCC59C;">${irpp.parts} part${irpp.parts > 1 ? 's' : ''}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f9fafb; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: #666;">Impôt brut</span>
+                            <span style="font-weight: 600; color: #061D39;">${fmt(irpp.impotBrut)}</span>
+                        </div>
+                        ${irpp.reduction > 0 ? `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: #666;">- Réductions</span>
+                            <span style="font-weight: 600; color: #059669;">- ${fmt(irpp.reduction)}</span>
+                        </div>
+                        ` : ''}
+                        ${irpp.credit > 0 ? `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: #666;">- Crédits</span>
+                            <span style="font-weight: 600; color: #059669;">- ${fmt(irpp.credit)}</span>
+                        </div>
+                        ` : ''}
+                        <div style="border-top: 2px solid #e5e7eb; margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between;">
+                            <span style="font-weight: 700; color: #061D39;">Impôt final</span>
+                            <span style="font-weight: 700; font-size: 1.3em; color: #ef4444;">${fmt(irpp.impotFinal)}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px; border-radius: 8px;">
+                        <div style="font-weight: 600; color: #1e40af; margin-bottom: 5px;">
+                            Tranche Marginale d'Imposition (TMI)
+                        </div>
+                        <div style="font-size: 1.5em; font-weight: 700; color: #1e40af;">
+                            ${irpp.tmi}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // SIMULATION BNC VS SOCIÉTÉ
+            if (irpp.hasBNC) {
+                html += generateBNCComparison();
+            }
+            
+            // SIMULATION FLAT TAX
+            if (irpp.hasDividendes) {
+                html += generateFlatTaxComparison();
+            }
+            
+            // RECOMMANDATIONS
+            html += generateRecommandations(irpp);
+            
+            return html;
+        }
+        
+        function generateBNCComparison() {
+            const bncCA = parseFloat(responses.bnc_ca) || 0;
+            const bncCharges = parseFloat(responses.bnc_charges) || 0;
+            const benefice = bncCA - bncCharges;
+            
+            // BNC Simple
+            const chargesSocialesBNC = benefice * 0.45;
+            const revenuImposableBNC = benefice - chargesSocialesBNC;
+            const irBNC = revenuImposableBNC * 0.30; // Approximation TMI 30%
+            const netBNC = revenuImposableBNC - irBNC;
+            
+            // SOCIÉTÉ (approximation)
+            const remuneration = benefice * 0.60; // 60% en rémunération
+            const coutTotal = remuneration / 0.55; // Charges sociales AS ~45%
+            const resultatAvantIS = benefice - coutTotal;
+            const is = resultatAvantIS * 0.25; // IS 25%
+            const dividendes = resultatAvantIS - is;
+            const flatTaxDiv = dividendes * 0.30;
+            const netSociete = remuneration + dividendes - flatTaxDiv - (remuneration * 0.30);
+            
+            const gain = netSociete - netBNC;
+            
+            return `
+                <div class="dashboard-card" style="margin-top: 20px;">
+                    <div class="card-title">💼 BNC vs Société / Holding</div>
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 2em; font-weight: 700; color: ${gain > 0 ? '#059669' : '#dc2626'};">
+                            ${gain > 0 ? '+' : ''}${fmt(gain)}
+                        </div>
+                        <div style="color: #666; font-size: 0.9em;">
+                            ${gain > 0 ? 'Économie en passant en société' : 'Le BNC reste avantageux'}
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="background: #f9fafb; padding: 15px; border-radius: 8px; ${gain <= 0 ? 'border: 2px solid #059669;' : ''}">
+                            <div style="font-weight: 600; margin-bottom: 10px;">BNC</div>
+                            <div style="font-size: 1.3em; font-weight: 700; color: #061D39;">${fmt(netBNC)}</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">net annuel</div>
+                        </div>
+                        <div style="background: #f9fafb; padding: 15px; border-radius: 8px; ${gain > 0 ? 'border: 2px solid #059669;' : ''}">
+                            <div style="font-weight: 600; margin-bottom: 10px;">Société</div>
+                            <div style="font-size: 1.3em; font-weight: 700; color: #061D39;">${fmt(netSociete)}</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">net annuel</div>
+                        </div>
+                    </div>
+                    
+                    ${gain > 5000 ? `
+                    <div style="background: #dcfce7; border-left: 4px solid #059669; padding: 12px; border-radius: 8px; margin-top: 15px;">
+                        <div style="font-weight: 600; color: #065f46;">💡 Recommandation</div>
+                        <div style="font-size: 0.9em; color: #065f46; margin-top: 5px;">
+                            Le passage en société pourrait vous faire économiser ${fmt(gain)} par an. Prenez RDV pour étudier votre situation.
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function generateFlatTaxComparison() {
+            const dividendes = parseFloat(responses.dividendes_montant) || 0;
+            
+            // Flat Tax
+            const flatTax = dividendes * 0.30;
+            const netFlatTax = dividendes - flatTax;
+            
+            // Barème (avec abattement 40%)
+            const dividendesAbattus = dividendes * 0.60;
+            const irBareme = dividendesAbattus * 0.30; // TMI approximatif
+            const psBareme = dividendes * 0.172; // PS 17.2%
+            const netBareme = dividendes - irBareme - psBareme;
+            
+            const gain = netBareme - netFlatTax;
+            
+            return `
+                <div class="dashboard-card" style="margin-top: 20px;">
+                    <div class="card-title">💹 Flat Tax vs Barème Progressif</div>
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 2em; font-weight: 700; color: ${gain > 0 ? '#059669' : '#dc2626'};">
+                            ${gain > 0 ? '+' : ''}${fmt(Math.abs(gain))}
+                        </div>
+                        <div style="color: #666; font-size: 0.9em;">
+                            ${gain > 0 ? 'Économie avec le barème progressif' : 'Flat Tax plus avantageuse'}
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="background: #f9fafb; padding: 15px; border-radius: 8px; ${gain <= 0 ? 'border: 2px solid #059669;' : ''}">
+                            <div style="font-weight: 600; margin-bottom: 10px;">Flat Tax (30%)</div>
+                            <div style="font-size: 1.3em; font-weight: 700; color: #061D39;">${fmt(netFlatTax)}</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">net</div>
+                        </div>
+                        <div style="background: #f9fafb; padding: 15px; border-radius: 8px; ${gain > 0 ? 'border: 2px solid #059669;' : ''}">
+                            <div style="font-weight: 600; margin-bottom: 10px;">Barème IR</div>
+                            <div style="font-size: 1.3em; font-weight: 700; color: #061D39;">${fmt(netBareme)}</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px;">net (avec abattement 40%)</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateRecommandations(irpp) {
+            let html = `
+                <div class="dashboard-card" style="margin-top: 20px;">
+                    <div class="card-title">💡 Recommandations fiscales</div>
+            `;
+            
+            // PER si TMI élevé
+            if (irpp.tmi === '30%' || irpp.tmi === '41%' || irpp.tmi === '45%') {
+                const versementPER = irpp.revenuImposable * 0.10; // 10% du revenu
+                const economie = versementPER * parseFloat(irpp.tmi) / 100;
+                
+                html += `
+                    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <div style="font-weight: 600; color: #92400e; margin-bottom: 8px;">📊 Plan d'Épargne Retraite (PER)</div>
+                        <div style="font-size: 0.9em; color: #78350f;">
+                            Avec votre TMI de ${irpp.tmi}, un versement de ${fmt(versementPER)} sur un PER vous ferait économiser 
+                            <strong>${fmt(economie)}</strong> d'impôts immédiatement.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Déficit foncier
+            const fonciers = parseFloat(responses.fonciers_montant) || 0;
+            if (fonciers < 0) {
+                const deficitDeductible = Math.min(Math.abs(fonciers), 10700);
+                const economie = deficitDeductible * parseFloat(irpp.tmi) / 100;
+                
+                html += `
+                    <div style="background: #dbeafe; border-left: 4px solid #3b82f6; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <div style="font-weight: 600; color: #1e40af; margin-bottom: 8px;">🏠 Déficit foncier</div>
+                        <div style="font-size: 0.9em; color: #1e3a8a;">
+                            Votre déficit foncier de ${fmt(Math.abs(fonciers))} génère une économie d'impôt de ${fmt(economie)}.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Conformité éthique
+            html += `
+                <div style="background: #dcfce7; border-left: 4px solid #059669; padding: 15px; border-radius: 8px;">
+                    <div style="font-weight: 600; color: #065f46; margin-bottom: 8px;">🕌 Conformité éthique</div>
+                    <div style="font-size: 0.9em; color: #064e3b; margin-bottom: 10px;">
+                        Tous nos produits d'investissement sont conformes aux principes de la finance islamique (halal).
+                    </div>
+                    <button class="btn-cta" onclick="prendrerdv()" style="padding: 10px 20px; font-size: 0.9em;">
+                        Prendre RDV avec un conseiller
+                    </button>
+                </div>
+            `;
+            
+            html += `</div>`;
+            
+            return html;
+        }
+
+        function generateFamilyDashboard() {
+            let html = '';
+            
+            // INFOGRAPHIE FAMILLE
+            html += `
+                <div class="dashboard-card">
+                    <div class="card-title">👨‍👩‍👧‍👦 Votre Famille</div>
+                    <div class="family-tree">
+            `;
+            
+            // Conjoint
+            if (responses.marie === 'Oui') {
+                html += `
+                    <div class="family-member">
+                        <div class="member-info">
+                            <div class="member-title">Conjoint(e)</div>
+                            <div class="member-detail">
+                                ${responses.age_conjoint ? responses.age_conjoint + ' ans • ' : ''}${responses.regime || 'Régime non précisé'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Enfants
+            if (responses.enfants === 'Oui' && childrenDetails.length > 0) {
+                const nbEnfants = childrenDetails.length;
+                
+                // DEBUG
+                console.log('childrenDetails:', childrenDetails);
+                
+                html += `
+                    <div class="family-member">
+                        <div class="member-info">
+                            <div class="member-title">${nbEnfants} Enfant${nbEnfants > 1 ? 's' : ''}</div>
+                            <div class="member-detail" style="line-height: 1.8;">
+                `;
+                
+                childrenDetails.forEach((child, i) => {
+                    console.log(`Enfant ${i}:`, child);
+                    const statuts = [];
+                    if (child.commun) statuts.push('commun');
+                    if (child.charge) statuts.push('à charge');
+                    const statutText = statuts.length > 0 ? ' (' + statuts.join(', ') + ')' : '';
+                    
+                    html += `• ${child.sexe} ${i + 1}${statutText}<br>`;
+                });
+                
+                html += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Parents
+            if (responses.pere === 'Oui' || responses.mere === 'Oui') {
+                html += `
+                    <div class="family-member">
+                        <div class="member-info">
+                            <div class="member-title">Parents</div>
+                            <div class="member-detail">
+                                ${responses.pere === 'Oui' ? 'Père vivant' : 'Père décédé'}
+                                ${responses.mere === 'Oui' ? ' • Mère vivante' : ' • Mère décédée'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Grands-parents
+            if (responses.gp_paternel === 'Oui' || responses.gm_maternelle === 'Oui') {
+                html += `
+                    <div class="family-member">
+                        <div class="member-info">
+                            <div class="member-title">Grands-parents</div>
+                            <div class="member-detail">
+                                ${responses.gp_paternel === 'Oui' ? 'Grand-père paternel vivant' : ''}
+                                ${responses.gm_maternelle === 'Oui' ? (responses.gp_paternel === 'Oui' ? ' • ' : '') + 'Grand-mère maternelle vivante' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `</div></div>`;
+            
+            // CALCUL PARTS FISCALES
+            let parts = 1;
+            if (responses.marie === 'Oui') parts = 2;
+            
+            const nbCharge = childrenDetails.filter(c => c.charge).length;
+            if (nbCharge >= 1) parts += 0.5;
+            if (nbCharge >= 2) parts += 0.5;
+            if (nbCharge >= 3) parts += (nbCharge - 2);
+            
+            html += `
+                <div class="dashboard-card">
+                    <div class="card-title">📊 Fiscalité (IRPP)</div>
+                    <div style="font-size: 2em; font-weight: 700; color: #061D39; margin-bottom: 10px;">
+                        ${parts} part${parts > 1 ? 's' : ''}
+                    </div>
+                    <div style="color: #666; font-size: 0.95em;">
+                        Quotient familial calculé
+                    </div>
+                </div>
+            `;
+            
+            // SIMULATION SUCCESSION (si enfants)
+            if (responses.enfants === 'Oui') {
+                html += generateSuccessionSimulation();
+            }
+            
+            return html;
+        }
+
+        function calculateMirath(patrimoine) {
+            const heritiers = [];
+            let partsFixes = 0;
+            
+            const estMonsieur = responses.civilite === 'Monsieur';
+            const marie = responses.marie === 'Oui';
+            const hasEnfants = childrenDetails.length > 0;
+            const pereVivant = responses.pere === 'Oui';
+            const mereVivante = responses.mere === 'Oui';
+            const gpPaternelVivant = responses.gp_paternel === 'Oui';
+            const gmMaternelleVivante = responses.gm_maternelle === 'Oui';
+            
+            const nbFils = childrenDetails.filter(c => c.sexe === 'Fils').length;
+            const nbFilles = childrenDetails.filter(c => c.sexe === 'Fille').length;
+            
+            // 1. CONJOINT
+            if (marie) {
+                let fraction, montant;
+                
+                if (estMonsieur) {
+                    if (hasEnfants) {
+                        fraction = '1/8';
+                        montant = patrimoine * (1/8);
+                    } else {
+                        fraction = '1/4';
+                        montant = patrimoine * (1/4);
+                    }
+                    heritiers.push({ nom: `Épouse (${fraction})`, montant });
+                    partsFixes += montant / patrimoine;
+                } else {
+                    if (hasEnfants) {
+                        fraction = '1/4';
+                        montant = patrimoine * (1/4);
+                    } else {
+                        fraction = '1/2';
+                        montant = patrimoine * (1/2);
+                    }
+                    heritiers.push({ nom: `Époux (${fraction})`, montant });
+                    partsFixes += montant / patrimoine;
+                }
+            }
+            
+            // 2. PÈRE
+            if (pereVivant) {
+                if (hasEnfants) {
+                    const montant = patrimoine * (1/6);
+                    heritiers.push({ nom: 'Père (1/6)', montant });
+                    partsFixes += 1/6;
+                } else {
+                    heritiers.push({ nom: 'Père (Asaba)', montant: 0, isResidue: true });
+                }
+            }
+            
+            // 3. MÈRE
+            if (mereVivante) {
+                let fraction, montant;
+                
+                if (hasEnfants) {
+                    fraction = '1/6';
+                    montant = patrimoine * (1/6);
+                } else {
+                    fraction = '1/3';
+                    montant = patrimoine * (1/3);
+                }
+                
+                heritiers.push({ nom: `Mère (${fraction})`, montant });
+                partsFixes += montant / patrimoine;
+            }
+            
+            // 4. GRAND-PÈRE PATERNEL
+            if (!pereVivant && gpPaternelVivant) {
+                if (hasEnfants) {
+                    const montant = patrimoine * (1/6);
+                    heritiers.push({ nom: 'Grand-père paternel (1/6)', montant });
+                    partsFixes += 1/6;
+                } else {
+                    heritiers.push({ nom: 'Grand-père paternel (Asaba)', montant: 0, isResidue: true });
+                }
+            }
+            
+            // 5. GRAND-MÈRE MATERNELLE
+            if (!mereVivante && gmMaternelleVivante) {
+                const montant = patrimoine * (1/6);
+                heritiers.push({ nom: 'Grand-mère maternelle (1/6)', montant });
+                partsFixes += 1/6;
+            }
+            
+            // 6. ENFANTS (Résidu)
+            const reste = patrimoine * (1 - partsFixes);
+            
+            if (hasEnfants) {
+                if (nbFils > 0) {
+                    const totalParts = nbFils * 2 + nbFilles * 1;
+                    const partUnitaire = reste / totalParts;
+                    
+                    childrenDetails.forEach((child, i) => {
+                        const parts = child.sexe === 'Fils' ? 2 : 1;
+                        const montant = partUnitaire * parts;
+                        heritiers.push({ nom: `${child.sexe} ${i + 1}`, montant });
+                    });
+                } else {
+                    if (nbFilles === 1) {
+                        const montant = patrimoine * 0.5;
+                        heritiers.push({ nom: 'Fille unique (1/2)', montant });
+                    } else {
+                        const montantTotal = patrimoine * (2/3);
+                        const montantParFille = montantTotal / nbFilles;
+                        childrenDetails.forEach((child, i) => {
+                            heritiers.push({ nom: `Fille ${i + 1}`, montant: montantParFille });
+                        });
+                    }
+                }
+            } else {
+                heritiers.forEach(h => {
+                    if (h.isResidue) {
+                        h.montant = reste;
+                    }
+                });
+            }
+            
+            // Génération HTML
+            let html = '';
+            let droitsTotal = 0;
+            const abattement = 100000;
+            const tauxEnfant = 0.20;
+            
+            heritiers.forEach(h => {
+                html += `
+                    <div class="heir-row">
+                        <span class="heir-name">${h.nom}</span>
+                        <span class="heir-amount">${fmt(h.montant)}</span>
+                    </div>
+                `;
+                
+                if (h.nom.includes('Fils') || h.nom.includes('Fille')) {
+                    const droits = Math.max(0, (h.montant - abattement) * tauxEnfant);
+                    droitsTotal += droits;
+                }
+            });
+            
+            return { html, droitsTotal };
+        }
+
+        function generateSuccessionSimulation() {
+            const patrimoineTest = 200000; // Exemple pour démonstration
+            const nbEnfants = parseInt(responses.nb_enfants) || 0;
+            const marie = responses.marie === 'Oui';
+            const enfantsCommuns = responses.enfants_communs === 'Oui, tous les enfants sont communs';
+            
+            let html = `
+                <div class="dashboard-card">
+                    <div class="card-title">🎁 Simulation Succession</div>
+                    <div style="text-align: center; margin-bottom: 20px; color: #666;">
+                        Sur un patrimoine de <strong style="color: #061D39;">${fmt(patrimoineTest)}</strong>
+                    </div>
+            `;
+            
+            // DROIT FRANÇAIS
+            let partConjoint = 0;
+            let partEnfant = 0;
+            
+            if (marie) {
+                partConjoint = patrimoineTest * 0.25;
+                partEnfant = (patrimoineTest * 0.75) / nbEnfants;
+            } else {
+                partEnfant = patrimoineTest / nbEnfants;
+            }
+            
+            const abattement = 100000;
+            const tauxEnfant = 0.20;
+            const droitsParEnfant = Math.max(0, (partEnfant - abattement) * tauxEnfant);
+            const droitsTotalFR = droitsParEnfant * nbEnfants;
+            
+            html += `
+                <div class="succession-comparison">
+                    <div class="succession-option">
+                        <h4>🇫🇷 Droit Français</h4>
+            `;
+            
+            if (marie) {
+                html += `
+                    <div class="heir-row">
+                        <span class="heir-name">Conjoint (1/4 PP)</span>
+                        <span class="heir-amount">${fmt(partConjoint)}</span>
+                    </div>
+                `;
+            }
+            
+            for (let i = 0; i < nbEnfants; i++) {
+                const child = childrenDetails[i] || { sexe: 'Fils' };
+                html += `
+                    <div class="heir-row">
+                        <span class="heir-name">${child.sexe} ${i + 1}</span>
+                        <span class="heir-amount">${fmt(partEnfant)}</span>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    <div class="heir-row">
+                        <span class="heir-name">Droits succession</span>
+                        <span class="heir-amount">${fmt(droitsTotalFR)}</span>
+                    </div>
+                </div>
+            `;
+            
+            // DROIT MUSULMAN - CALCUL COMPLET AVEC PARENTS/GRANDS-PARENTS
+            const successionIslam = calculateMirath(patrimoineTest);
+            
+            html += `
+                <div class="succession-option">
+                    <h4>🕌 Droit Musulman</h4>
+                    ${successionIslam.html}
+                    <div class="heir-row">
+                        <span class="heir-name">Droits succession</span>
+                        <span class="heir-amount">${fmt(successionIslam.droitsTotal)}</span>
+                    </div>
+                </div>
+            </div>`;
+            
+            // ALERTE CONFORMITÉ
+            const hasEnfantsNonCommuns = childrenDetails.some(c => !c.commun);
+            const regimeNonConforme = responses.regime && responses.regime !== 'Séparation de biens';
+            
+            if (hasEnfantsNonCommuns) {
+                html += `
+                    <div class="alert warning">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <div class="alert-title">Droits du conjoint limités</div>
+                            <div class="alert-text">
+                                Présence d'enfants non communs : le conjoint est limité à 1/4 en pleine propriété (pas d'option usufruit)
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (regimeNonConforme) {
+                html += `
+                    <div class="alert warning">
+                        <div class="alert-icon">🕌</div>
+                        <div class="alert-content">
+                            <div class="alert-title">Régime matrimonial non conforme à l'éthique islamique</div>
+                            <div class="alert-text">
+                                Votre régime "${responses.regime}" peut poser des problèmes de conformité avec les principes islamiques. 
+                                La séparation de biens est généralement recommandée pour respecter l'autonomie financière des époux.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="alert warning">
+                    <div class="alert-icon">🕌</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Points de non-conformité détectés</div>
+                        <div class="alert-text">
+                            Votre situation actuelle présente des éléments non conformes aux principes de l'éthique islamique 
+                            (succession, régime matrimonial). Des solutions existent pour corriger ces points.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cta-box">
+                    <h3>📅 Besoin d'aide pour corriger ces points ?</h3>
+                    <p>Nos conseillers vous accompagnent pour mettre votre situation en conformité avec l'éthique islamique</p>
+                    <button class="btn-cta" onclick="prendrerdv()">Prendre RDV avec un conseiller</button>
+                </div>
+            `;
+            
+            html += `</div>`;
+            
+            return html;
+        }
+
+        function fmt(v) {
+            return new Intl.NumberFormat('fr-FR', { 
+                style: 'currency', 
+                currency: 'EUR', 
+                minimumFractionDigits: 0 
+            }).format(v || 0);
+        }
+        
+        function calculateIRPP() {
+            // Salaires
+            const salaires1 = parseFloat(responses.salaires_montant) || 0;
+            const fraisReels1 = parseFloat(responses.salaires_frais_reels) || 0;
+            const salaires2 = parseFloat(responses.salaires_conjoint) || 0;
+            const fraisReels2 = parseFloat(responses.salaires_frais_reels_conjoint) || 0;
+            
+            // BNC
+            const bncCA = parseFloat(responses.bnc_ca) || 0;
+            const bncCharges = parseFloat(responses.bnc_charges) || 0;
+            const bncNet = bncCA - bncCharges;
+            
+            // Autres revenus
+            const fonciers = parseFloat(responses.fonciers_montant) || 0;
+            const dividendes = parseFloat(responses.dividendes_montant) || 0;
+            const pvInterets = parseFloat(responses.pv_interets_montant) || 0;
+            const bic = parseFloat(responses.bic_montant) || 0;
+            const autresRevenus = parseFloat(responses.autres_revenus_montant) || 0;
+            
+            const chargesDeduct = parseFloat(responses.charges_deductibles) || 0;
+            
+            // Abattement 10% si pas de frais réels
+            const abattement1 = fraisReels1 > 0 ? fraisReels1 : salaires1 * 0.10;
+            const abattement2 = fraisReels2 > 0 ? fraisReels2 : salaires2 * 0.10;
+            
+            // Revenu net
+            const revenuNetSalaires = (salaires1 - abattement1) + (salaires2 - abattement2);
+            
+            // Revenu imposable
+            const revenuImposable = revenuNetSalaires + bncNet + fonciers + dividendes + pvInterets + bic + autresRevenus - chargesDeduct;
+            
+            // Parts fiscales
+            const nbCharge = childrenDetails.filter(c => c.charge).length;
+            let parts = 1;
+            if (responses.marie === 'Oui') parts = 2;
+            if (nbCharge >= 1) parts += 0.5;
+            if (nbCharge >= 2) parts += 0.5;
+            if (nbCharge >= 3) parts += (nbCharge - 2);
+            
+            // Quotient familial
+            const quotient = revenuImposable / parts;
+            
+            // Barème 2026
+            let impotBrut = 0;
+            if (quotient <= 11294) {
+                impotBrut = 0;
+            } else if (quotient <= 28797) {
+                impotBrut = (quotient - 11294) * 0.11;
+            } else if (quotient <= 82341) {
+                impotBrut = (28797 - 11294) * 0.11 + (quotient - 28797) * 0.30;
+            } else if (quotient <= 177106) {
+                impotBrut = (28797 - 11294) * 0.11 + (82341 - 28797) * 0.30 + (quotient - 82341) * 0.41;
+            } else {
+                impotBrut = (28797 - 11294) * 0.11 + (82341 - 28797) * 0.30 + (177106 - 82341) * 0.41 + (quotient - 177106) * 0.45;
+            }
+            
+            impotBrut = impotBrut * parts;
+            
+            // Réductions et crédits
+            const reduction = parseFloat(responses.reduction_impot) || 0;
+            const credit = parseFloat(responses.credit_impot) || 0;
+            
+            let impotFinal = impotBrut - reduction - credit;
+            if (impotFinal < 0) impotFinal = 0;
+            
+            // TMI
+            let tmi = '0%';
+            if (quotient > 177106) tmi = '45%';
+            else if (quotient > 82341) tmi = '41%';
+            else if (quotient > 28797) tmi = '30%';
+            else if (quotient > 11294) tmi = '11%';
+            
+            return {
+                revenuImposable,
+                quotient,
+                parts,
+                impotBrut,
+                reduction,
+                credit,
+                impotFinal,
+                tmi,
+                bncNet,
+                hasBNC: bncCA > 0,
+                hasDividendes: dividendes > 0
+            };
+        }
+
+        function showComplete() {
+            alert('Section famille terminée ! On passe à la suite...');
+        }
+
+        function prendrerdv() {
+            window.open('https://calendly.com/lina-gp/rdv-christophe?month=2026-02', '_blank');
+        }
+
+        // Init
+        render();
+    </script>
+</body>
+</html>
